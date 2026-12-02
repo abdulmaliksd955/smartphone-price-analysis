@@ -27,3 +27,49 @@ Dataset: [Mobiles Dataset (2025)](https://www.kaggle.com/datasets/abdulmalik1518
 
 ## Status
 Proposal stage. Instructor approval and dataset-quality validation are required before full implementation.
+
+## Visualizations
+
+### Figure 1: UAE vs USA Launch Prices
+
+![Price Difference by Year](outputs/figures/price_difference_by_year.png)
+
+UAE launch prices were lower than USA prices before 2017.
+The difference peaked at around 5% in 2020–2021 before
+gradually declining to nearly 0% in 2025.
+
+### Figure 2: USA Launch Price Distribution
+
+![Price Distribution](outputs/figures/usa_price_distribution.png)
+
+The price distribution is right-skewed, with most smartphones
+priced below $1,000. Only a small number of smartphones have
+launch prices above $1,500.
+
+### Figure 3: Average Launch Price by Brand
+
+![Average Price by Brand](outputs/figures/average_price_by_brand.png)
+
+Sony, Huawei, and Apple have the highest average launch prices,
+exceeding $1,000. Nokia, Infinix, and Realme have the lowest
+average prices, below $300.
+
+### Figure 4: Relationship Between RAM and Launch Price
+
+![RAM vs Price](outputs/figures/ram_vs_price.png)
+
+Smartphones with higher RAM generally have higher launch prices.
+However, prices vary significantly among smartphones with the
+same RAM capacity, suggesting that RAM alone does not explain
+price differences.
+
+### Figure 5: Correlation Matrix
+
+![Correlation Matrix](outputs/figures/correlation_matrix.png)
+
+RAM has the strongest correlation with launch price (0.47).
+Mobile weight is strongly correlated with screen size (0.98)
+and battery capacity (0.85), indicating that smartphones with
+larger screens and batteries tend to be heavier. Larger screens
+are also associated with higher battery capacity (0.88),
+possibly due to greater power requirements.
