@@ -24,7 +24,46 @@ Dataset: [Mobiles Dataset (2025)](https://www.kaggle.com/datasets/abdulmalik1518
 - Use the correlation matrix in the heatmap and write the results and figures sections of the report.
 
 **Shared by all three:** Agree on findings, recommendations, and limitations; maintain the README, contribution log, and AI-use log; run the complete notebook and verify results together. Every member must understand the full workflow and be able to explain a finding in the individual demonstration.
+## Project Structure
 
+```text
+smartphone-price-analysis/
+│
+├── data/
+│   ├── smartphones_cleaned.csv
+│   └── source_and_license.md
+│
+├── outputs/
+│   └── figures/
+│       ├── price_difference_by_year.png
+│       ├── usa_price_distribution.png
+│       ├── average_price_by_brand.png
+│       ├── ram_vs_price.png
+│       └── correlation_matrix.png
+│
+├── analysis.ipynb
+├── analysis_tasks.py
+├── data_preparation.py
+├── numerical_analysis.py
+├── visualization.py
+├── CSC216_Smartphone_Project_Report.pdf
+├──  contribution_and_ai_log.md
+└── README.md
+```
+
+## File Description
+
+| File or Folder | Description |
+|---|---|
+| `data/` | Contains the cleaned dataset, source and license information. |
+| `outputs/figures/` | Contains the five generated figures. |
+| `analysis.ipynb` | Main notebook that runs the analysis and explains the results. |
+| `analysis_tasks.py` | Contains the OOP classes and grouped analysis methods. |
+| `data_preparation.py` | Handles loading, inspecting, cleaning and exporting the dataset. |
+| `numerical_analysis.py` | Contains NumPy array operations, vectorized calculations and the correlation matrix. |
+| `visualization.py` | Contains the plotting functions using Matplotlib and Seaborn. |
+| `CSC216_Smartphone_Project_Report.pdf` | Final project report. |
+| `README.md` | Project overview, structure, responsibilities and findings. |
 ## Status
 Proposal stage. Instructor approval and dataset-quality validation are required before full implementation.
 
