@@ -33,17 +33,23 @@ def plot_usa_price_distribution(smart_phones):
     plt.show()
 
 
-def plot_average_price_by_brand(smart_phones):
+def plot_average_price_by_brand(smart_phones, by_brand):
+    filtered_phones = smart_phones[
+        smart_phones["Company Name"].isin(by_brand.index)
+    ]
+
     plt.figure()
     sns.barplot(
-        data=smart_phones,
-        x='Company Name',
-        y='Launched Price (USA)',
+        data=filtered_phones,
+        x="Company Name",
+        y="Launched Price (USA)",
+        order=by_brand.index,
         errorbar=None
     )
     plt.xticks(rotation=45)
     plt.ylabel("Average Launch Price (USD)")
     plt.title("Average Smartphone Launch Price by Brand")
+    plt.tight_layout()
     plt.savefig("outputs/figures/average_price_by_brand.png")
     plt.show()
 
@@ -120,7 +126,25 @@ def plot_median_price_by_battery(price_by_battery):
     plt.title("Median Smartphone Launch Price by Battery Capacity")
     plt.savefig("outputs/figures/median_price_by_battery.png")
     plt.show()
+def plot_price_per_gb_by_brand(smart_phones, by_brand):
+    filtered_phones = smart_phones[
+        smart_phones["Company Name"].isin(by_brand.index)
+    ]
 
+    plt.figure()
+    sns.barplot(
+        data=filtered_phones,
+        x="Company Name",
+        y="price_per_gb_ram",
+        order=by_brand.index,
+        errorbar=None
+    )
+    plt.xticks(rotation=45)
+    plt.ylabel("Average Price per GB of RAM (USD/GB)")
+    plt.title("Average Price per GB of RAM by Brand")
+    plt.tight_layout()
+    plt.savefig("outputs/figures/price_per_gb_by_brand.png")
+    plt.show()
 
 def plot_figures(smart_phones, corr_matrix, columns):
     os.makedirs("outputs/figures", exist_ok=True)
