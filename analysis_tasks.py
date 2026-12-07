@@ -121,6 +121,24 @@ class SpecificationComparison(AnalysisTask):
         return {"by_ram": price_by_ram, "by_battery": price_by_battery}
 
 
+def save_summary(results: dict, filename: str = "outputs/summary_results.csv") -> str:
+    """Save every summary table in results to one CSV file and return its filename."""
+    if not results:
+        raise ValueError("No results to save.")
+
+    # One entry per table, e.g. "Price by brand: by_brand" -> its DataFrame
+    tables = {}
+    for task_title, task_result in results.items():
+        for table_name, table in task_result.items():
+            tables[f"{task_title}: {table_name}"] = table
+
+    # The dict keys become the "table" column; each table's index becomes the "group" column
+    summary = pd.concat(tables, names=["table", "group"])
+    summary.to_csv(filename)  # keep the index: it holds the table and group names
+    print("Summary results saved to:", filename)
+    return filename
+
+
 
 
 

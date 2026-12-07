@@ -123,15 +123,17 @@ def plot_median_price_by_battery(price_by_battery):
 
 
 def plot_price_per_gb_by_brand(by_brand):
+    # by_brand: the "by_brand" table from PriceSummary; plot its price per GB column, highest first
+    per_gb = by_brand["median_per_gb_ram"].sort_values(ascending=False)
     plt.figure()
     sns.barplot(
-        x=by_brand.index,
-        y=by_brand["mean"]
+        x=per_gb.index,
+        y=per_gb
     )
     plt.xticks(rotation=45)
     plt.xlabel("Brand")
-    plt.ylabel("Average Price per GB of RAM (USD/GB)")
-    plt.title("Average Price per GB of RAM by Brand")
+    plt.ylabel("Median Price per GB of RAM (USD/GB)")
+    plt.title("Median Price per GB of RAM by Brand")
     plt.savefig("outputs/figures/price_per_gb_by_brand.png", bbox_inches="tight")
     plt.show()
 
