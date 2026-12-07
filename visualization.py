@@ -1,4 +1,3 @@
-import os
 import seaborn as sns
 import matplotlib.pyplot as plt
 
@@ -136,13 +135,3 @@ def plot_price_per_gb_by_brand(by_brand):
     plt.title("Median Price per GB of RAM by Brand")
     plt.savefig("outputs/figures/price_per_gb_by_brand.png", bbox_inches="tight")
     plt.show()
-
-    
-def plot_figures(smart_phones, corr_matrix, columns):
-    os.makedirs("outputs/figures", exist_ok=True)
-
-    plot_price_difference_by_year(smart_phones)
-    plot_usa_price_distribution(smart_phones)
-    plot_average_price_by_brand(smart_phones)
-    plot_ram_vs_price(smart_phones)
-    plot_correlation_matrix(corr_matrix, columns)
