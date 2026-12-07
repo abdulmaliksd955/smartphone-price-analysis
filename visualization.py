@@ -74,6 +74,54 @@ def plot_correlation_matrix(corr_matrix, columns):
     plt.savefig("outputs/figures/correlation_matrix.png")
     plt.show()
 
+
+def plot_price_ranges_by_brand(brand_segments):
+    # brand_segments: one row per brand, one column per price range (percent of the brand's phones)
+    brand_segments.plot(
+        kind="barh",
+        stacked=True,
+        color=["#84b9f3", "#257de0", "#0f4a96"],
+        edgecolor="white",
+        linewidth=2,
+        figsize=(8, 4)
+    )
+    plt.xlabel("Share of the Brand's Phones (%)")
+    plt.ylabel("Brand")
+    plt.title("Price Ranges Within Each Brand")
+    plt.legend(title="Price range", bbox_to_anchor=(1, 1), loc="upper left")
+    plt.tight_layout()
+    plt.savefig("outputs/figures/price_ranges_by_brand.png")
+    plt.show()
+
+
+def plot_median_price_by_ram(price_by_ram):
+    # price_by_ram: the "by_ram" table from SpecificationComparison (index = RAM in GB)
+    plt.figure()
+    sns.barplot(
+        x=[f"{ram:g}" for ram in price_by_ram.index],
+        y=price_by_ram["median"]
+    )
+    plt.xlabel("RAM (GB)")
+    plt.ylabel("Median Launch Price (USD)")
+    plt.title("Median Smartphone Launch Price by RAM")
+    plt.savefig("outputs/figures/median_price_by_ram.png")
+    plt.show()
+
+
+def plot_median_price_by_battery(price_by_battery):
+    # price_by_battery: the "by_battery" table from SpecificationComparison (index = battery group)
+    plt.figure()
+    sns.barplot(
+        x=price_by_battery.index,
+        y=price_by_battery["median"]
+    )
+    plt.xlabel("Battery Capacity (mAh)")
+    plt.ylabel("Median Launch Price (USD)")
+    plt.title("Median Smartphone Launch Price by Battery Capacity")
+    plt.savefig("outputs/figures/median_price_by_battery.png")
+    plt.show()
+
+
 def plot_figures(smart_phones, corr_matrix, columns):
     os.makedirs("outputs/figures", exist_ok=True)
 
