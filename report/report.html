@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<!-- Source of CSC216_Smartphone_Project_Report.pdf. To rebuild: open this file in Microsoft Edge or Chrome, Print, Save as PDF, Paper: Letter, untick 'Headers and footers'. Figures come from ../outputs/figures/. -->
+<meta charset="utf-8">
+<title>Smartphone Price and Specifications Analysis</title>
+<style>
+  body { font-family: Calibri, sans-serif; font-size: 10.5pt; color: #222222; }
+  p { margin: 0 0 5pt 0; line-height: 115%; }
+  h1 { font-family: Calibri, sans-serif; font-size: 22pt; color: #1F3864; margin: 0 0 2pt 0; }
+  h2 { font-family: Calibri, sans-serif; font-size: 13pt; color: #1F3864; margin: 10pt 0 3pt 0; }
+  h3 { font-family: Calibri, sans-serif; font-size: 11pt; color: #1F3864; margin: 7pt 0 2pt 0; }
+  ul, ol { margin-top: 0; margin-bottom: 4pt; }
+  li { margin: 0 0 2pt 0; line-height: 115%; }
+  table.grid { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt 0; }
+  table.grid td, table.grid th { border: 1px solid #8EA9DB; padding: 2pt 5pt; font-size: 9.5pt; vertical-align: top; }
+  table.grid th { background: #D9E2F3; color: #1F3864; text-align: left; }
+  table.figs { border-collapse: collapse; width: 100%; margin: 2pt 0 4pt 0; }
+  table.figs td { border: none; padding: 0 3pt; text-align: center; vertical-align: top; }
+  p.caption { font-size: 9pt; font-style: italic; color: #555555; text-align: center; margin: 1pt 0 6pt 0; }
+  p.subtitle { font-size: 11pt; font-weight: bold; color: #1F3864; margin: 0 0 6pt 0; }
+  p.center { text-align: center; margin: 0; }
+  .todo { background: yellow; }
+
+  @page { size: Letter; margin: 0.85in 1in 0.85in 1in;
+          @bottom-center { content: "Smartphone Price and Specifications Analysis  |  Page " counter(page);
+                           font-family: Calibri, sans-serif; font-size: 9pt; color: #444444; } }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { border-bottom: 1.5pt solid #2F5496; padding-bottom: 3pt; }
+  h2, h3 { break-after: avoid; }
+  p.center { break-inside: avoid; break-after: avoid; }
+  p.caption, table.grid tr, li { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Smartphone Price and Specifications Analysis</h1>
+<p class="subtitle">CSC 216 — Programming with Python &nbsp;|&nbsp; Final Project Report</p>
+
+<table class="grid">
+<tr><th>Name</th><th>ID</th><th>Task</th></tr>
+<tr><td>Ibrahim</td><td>446101235</td><td>NumPy and visualizations</td></tr>
+<tr><td>Abdulmalik</td><td>445104636</td><td>Data preparation</td></tr>
+<tr><td>Abdullah</td><td>446105689</td><td>OOP and analysis</td></tr>
+</table>
+<p>Repository: github.com/abdulmaliksd955/smartphone-price-analysis</p>
+
+<h2>1. Introduction and research questions</h2>
+<p>Smartphones with similar specifications can launch at very different prices. This project uses a public dataset of phone launch records to describe which specifications and brands are associated with USA launch prices. The analysis is descriptive: it shows associations in the data, not the causes of pricing decisions, and it uses launch prices, not current shop prices.</p>
+<ul>
+<li><b>Main question:</b> How are smartphone specifications associated with USA launch prices?</li>
+<li><b>Supporting question 1:</b> How does RAM capacity relate to launch price?</li>
+<li><b>Supporting question 2:</b> How do average launch prices differ across brands?</li>
+</ul>
+<p><b>Decision-maker:</b> a smartphone buyer who compares phones on price and specifications. The findings can help a buyer decide which brands and specifications to compare first for a given budget, and help phone comparison websites decide which price information to show.</p>
+
+<h2>2. Dataset</h2>
+<p>The source is the “Mobiles Dataset (2025)” published on Kaggle by Abdul Malik (abdulmalik1518) [1], accessed on 16 November 2026. It is released under the Apache License 2.0 [2], which allows the data to be shared, so a local copy is included in the project as <i>data/smartphones dataset.xlsx</i>. One row is one phone model or storage version at launch (for example <i>iPhone 16 128GB</i>), not a sale or a customer. The raw file has <b>930 rows and 15 columns</b>: brand, model, weight, RAM, front and back camera, processor, battery capacity, screen size, launch prices in Pakistan, India, China, the USA and Dubai, and launch year. After cleaning, <b>812 rows, 16 columns and 17 brands</b> remain (Section 3.1). The attributes used in the analysis:</p>
+<table class="grid">
+<tr><th>Attribute</th><th>Type and unit</th><th>Use in the analysis</th></tr>
+<tr><td>Company Name</td><td>Categorical (brand)</td><td>Brand comparison</td></tr>
+<tr><td>Model Name</td><td>Categorical</td><td>Identifies each phone; checks the removed tablets</td></tr>
+<tr><td>RAM</td><td>Numerical, GB</td><td>RAM comparison, correlation, price per GB</td></tr>
+<tr><td>Mobile Weight</td><td>Numerical, g</td><td>Tablet filter, correlation</td></tr>
+<tr><td>Battery Capacity</td><td>Numerical, mAh</td><td>Battery groups, correlation</td></tr>
+<tr><td>Screen Size</td><td>Numerical, inches</td><td>Correlation</td></tr>
+<tr><td>Launched Price (USA)</td><td>Numerical, USD</td><td>Main outcome</td></tr>
+<tr><td>Launched Price (Dubai)</td><td>Numerical, AED</td><td>Check of the USA-only choice</td></tr>
+<tr><td>Launched Year</td><td>Numerical, year</td><td>Price difference by year</td></tr>
+<tr><td>price_per_gb_ram</td><td>Derived, USD per GB</td><td>Brand comparison (price of each GB of RAM)</td></tr>
+</table>
+
+<h2>3. Data preparation and program design</h2>
+<h3>3.1 Loading, checks and cleaning</h3>
+<p><i>data_preparation.py</i> holds four functions called from <i>analysis.ipynb</i>. <b>load_data()</b> reads the Excel file and checks the list <i>REQUIRED_COLUMNS</i>; if the file or a required column is missing, it prints the problem and returns <i>None</i>, and the notebook then stops with a clear message. <b>inspect_data()</b> prints the shape, data types, missing values, duplicate rows and the <i>set</i> of brand labels. <b>clean_data()</b> cleans a copy of the data, and <b>save_data()</b> writes <i>outputs/smartphones_cleaned.csv</i>.</p>
+<p>The raw data had no missing values but 15 duplicate rows, and the set of brand labels showed one brand written two ways (“Poco” and “POCO”), which were merged. The other cleaning decisions:</p>
+<ul>
+<li><b>Units:</b> a dictionary links each column to its unit text (GB, g, mAh, USD, AED), which is removed before converting to numbers. One USA price written with a decimal comma (“USD 396,22”) was corrected, and foldable phones use their first (main) screen size.</li>
+<li><b>Invalid numbers:</b> zero, negative or infinite values and impossible years become missing values, never 0, and are counted in the output.</li>
+<li><b>2 rows removed:</b> their RAM lists two options (“8GB / 12GB”), so they have no single RAM value, and choosing one would invent data.</li>
+<li><b>15 duplicate rows removed</b>, and <b>101 tablets removed</b> (devices over 300 g; see Section 8).</li>
+</ul>
+<p>Result: <b>930 → 812 rows</b>. The derived attribute <b>price_per_gb_ram</b> = USA launch price ÷ RAM in GB. Its denominator is RAM: a RAM of 0 or less is treated as invalid and becomes missing, and rows without RAM are removed before the division, so every phone has at least 1 GB and no division by zero can happen.</p>
+
+<h3>3.2 Object-oriented design</h3>
+<table class="grid">
+<tr><th>Class</th><th>Role</th></tr>
+<tr><td>AnalysisTask (abstract base class)</td><td>Shared <i>title</i> attribute with validation, <i>has_data()</i> empty-data check, abstract <i>run(data)</i></td></tr>
+<tr><td>PriceSummary</td><td>Brand table (count, mean, median and median price per GB of RAM, for brands with at least 10 phones) and the share of phones in each price range: Budget (under $300), Mid-Range ($300–$699), Flagship ($700 and over)</td></tr>
+<tr><td>SpecificationComparison</td><td>USA price summaries by RAM level and by battery-capacity group</td></tr>
+</table>
+<p>Both subclasses <b>inherit</b> the validated <i>title</i> and <i>has_data()</i>. <i>SpecificationComparison</i> also inherits <i>__init__</i>, while <i>PriceSummary</i> extends it with a <i>min_phones</i> setting and calls <i>super().__init__(title)</i>. Each subclass <b>overrides</b> <i>run(data)</i> with a different analysis; because <i>run</i> is abstract, <i>AnalysisTask</i> itself cannot be created. The notebook stores one object of each subclass in a <b>list</b> and calls <i>task.run(smart_phones)</i> in one loop: Python looks up <i>run</i> on each object’s own class at runtime, so the same call performs two different analyses (polymorphism). The results are kept in a <b>dictionary</b> under each task’s title, and <i>save_summary()</i> writes all four tables to <i>outputs/summary_results.csv</i>. When a filter leaves no data, <i>run()</i> raises a <i>ValueError</i>, and the loops catch it and print “Skipped” so the other tasks continue. The brand, RAM, battery and price-per-GB figures are drawn from these result tables, so the figures and tables always agree.</p>
+
+<h3>3.3 NumPy methods</h3>
+<p><i>numerical_analysis.py</i> places the Dubai and USA prices in a two-dimensional array of shape <b>(812, 2)</b>: axis 0 (rows) is the 812 phones, and axis 1 (columns) is the Dubai price in AED and the USA price in USD. Two vectorized calculations work on whole columns without a loop: dividing all Dubai prices by 3.6725 (the fixed AED–USD rate) converts them to USD, and <i>(Dubai − USA) ÷ USA × 100</i> gives each phone’s percentage difference; USA prices of 0 or less are set to missing first to avoid division by zero.</p>
+<p>The matrix operation is a <b>correlation matrix</b>. RAM, weight, battery capacity, screen size and USA price form an array of shape (812, 5), and <i>np.corrcoef(…, rowvar=False)</i> returns a <b>5 × 5</b> Pearson matrix whose last row shows each specification against price. The function drops rows with missing values, requires at least two rows and rejects constant columns, whose correlation is undefined (their standard deviation is 0). Correlation fits the main question because it measures the direction and strength of a linear association on one scale from −1 to 1; it does not show cause.</p>
+
+<h2>4. Key results</h2>
+<h3>4.1 RAM and other specifications (supporting question 1 and main question)</h3>
+<p class="center"><img src="../outputs/figures/median_price_by_ram.png" width="296" height="222">&nbsp;&nbsp;<img src="../outputs/figures/median_price_by_battery.png" width="296" height="222"></p>
+<p class="caption">Figure 1 (left). Median USA launch price by RAM (levels with 10+ phones).&nbsp;&nbsp;&nbsp;Figure 2 (right). Median USA launch price by battery capacity.</p>
+<p>The median launch price rises at every RAM level: $149 at 3 GB, $199 at 4 GB, $300 at 6 GB, $499 at 8 GB, $799 at 12 GB and $999 at 16 GB (Figure 1). Prices still vary widely among phones with the same RAM, so RAM alone does not set the price. Battery capacity shows the opposite pattern: phones under 4000 mAh have the highest median price ($799) and phones with 5000–5999 mAh the lowest ($300), while the 6000+ group has only 41 phones (Figure 2).</p>
+<p class="center"><img src="../outputs/figures/correlation_matrix.png" width="380" height="321"></p>
+<p class="caption">Figure 3. Correlation matrix of four specifications and the USA launch price.</p>
+<p>Weight has the strongest correlation with price (0.53), followed by RAM (0.47) and screen size (0.35), while battery capacity is weakly negative (−0.18) (Figure 3). The weight result comes mostly from 35 foldable and flip phones, which are heavier and much more expensive (average $1,604 against $548); without them, RAM is the strongest (0.45) and weight falls to 0.38. Weight also goes with screen size (0.70), and larger screens go with larger batteries (0.57).</p>
+
+<h3>4.2 Brands (supporting question 2)</h3>
+<p class="center"><img src="../outputs/figures/average_price_by_brand.png" width="296" height="251">&nbsp;&nbsp;<img src="../outputs/figures/price_per_gb_by_brand.png" width="296" height="253"></p>
+<p class="caption">Figure 4 (left). Average USA launch price by brand (brands with 10+ phones).&nbsp;&nbsp;&nbsp;Figure 5 (right). Median price per GB of RAM by brand.</p>
+<p>Only Huawei ($1,122) and Apple ($1,043) average more than $1,000, while Realme ($283), Infinix ($238) and Nokia ($174) average less than $300 (Figure 4); Sony is left out because it has only 9 phones. Huawei’s median ($949) is well below its mean, so a few very expensive models raise its average, and by median Apple ($1,024) is the most expensive of these brands. Brand matters even at the same RAM: among phones with 8 GB, Apple’s median price is $1,299 (12 phones), Samsung’s $899 and Realme’s $260. Brands also sell in different price ranges: 96% of Apple’s phones are Flagship, while 75% of Infinix’s are Budget and none are Flagship. Apple charges about $183 per GB of RAM, about twice Samsung ($96) and Huawei ($89), against $30 for Realme and $35 for Infinix (Figure 5).</p>
+
+<h3>4.3 Price distribution and the USA-only choice</h3>
+<p>USA launch prices are right-skewed: 84% of phones launched below $1,000 and only 22 above $1,500, so the mean ($594) is above the median ($449), and the summary tables report the median as well as the mean. Across all phones, 33% are Budget, 36% Mid-Range and 31% Flagship. From 2017 to 2025, Dubai launch prices (converted to USD) were between 0.1% and 6.2% above USA prices, peaking in 2020 and falling to 0.1% in 2025, so USA prices are a reasonable guide for buyers in the UAE too; the years before 2017 have only 5 phones.</p>
+
+<h2>5. Findings</h2>
+<p><b>Answer to the main question:</b> RAM is the specification most clearly linked to a higher launch price; brand (not a specification, but part of the comparison) is also strongly linked, while a bigger battery is not.</p>
+<ol>
+<li><b>More RAM goes with a higher launch price.</b> The median price rises from $149 at 3 GB to $999 at 16 GB (Figure 1), and RAM has a correlation of 0.47 with price (Figure 3), but prices still vary widely at the same RAM.</li>
+<li><b>Brand is linked to price beyond RAM.</b> Among brands with at least 10 phones, Huawei and Apple average over $1,000 and Nokia $174 (Figure 4); among 8 GB phones, Apple’s median price is $1,299 against $260 for Realme; and Apple charges about six times as much per GB of RAM as Realme ($183 against $30, Figure 5).</li>
+<li><b>A bigger battery does not mean a higher price.</b> Phones under 4000 mAh have the highest median price (Figure 2), and battery capacity is weakly negatively correlated with price (−0.18, Figure 3).</li>
+</ol>
+
+<h2>6. Recommendations</h2>
+<ol>
+<li><b>For buyers who mainly want more RAM for their money:</b> compare Realme ($30 per GB of RAM), Infinix ($35), Nokia and Tecno (about $44–45) before premium brands, then check features this analysis did not measure, such as camera quality and software updates.</li>
+<li><b>For phone comparison websites and shops:</b> show the price per GB of RAM next to the price and the brand’s usual price range, so buyers can see whether they are paying for specifications or for the brand. For example, a buyer with less than $300 will find the most choices from Infinix, Oppo, Vivo and Realme, and none from Apple.</li>
+</ol>
+
+<h2>7. Limitations and next step</h2>
+<ol>
+<li><b>Launch prices in one market:</b> the prices are USA launch prices, not current shop prices, which often fall after launch, and there are no sales volumes. Dubai prices were close to USA prices, but other markets were not checked.</li>
+<li><b>Coverage of the data:</b> storage versions of the same model are separate rows (695 of the 812 rows have a storage size in the name), so models with many versions count more. Some groups are small (Sony has 9 phones; 2014 and 2016 have 5 phones together), and storage, processor speed and camera quality are not in the numerical analysis. The 300 g tablet cut-off fits this dataset but may not fit other data.</li>
+<li><b>Associations, not causes:</b> the results show which specifications go together with higher prices, not what makes a phone more expensive.</li>
+</ol>
+<p><b>Next step:</b> extract the storage size from the model names (for example “128GB”) as a new numerical attribute, and repeat the analysis with the Pakistan, India and China launch prices already in the dataset. This would show whether storage explains more of the price spread than RAM, and whether the brand patterns hold in other markets.</p>
+
+<h2>8. Design revision and reproducibility</h2>
+<p><b>Design revision — removing tablets.</b> The first version of the analysis used 913 devices, including 101 tablets. Tablets are much heavier and have larger screens and batteries, so they dominated the specification results: weight had a 0.98 correlation with screen size and 0.85 with battery capacity, and the 6000+ mAh battery group had 126 devices, many of them tablets. Because the questions are about smartphones, we added a weight rule to <i>clean_data()</i>, <i>MAX_PHONE_WEIGHT = 300</i> g, chosen from the data: the heaviest phone is a 295 g foldable and the lightest tablet a 300.5 g iPad Mini. The function prints the removed models, which confirmed that all 101 are tablets. After the revision, the analysis covers 812 phones, weight–screen correlation is 0.70, weight–battery 0.40, and the 6000+ group has 41 phones, while the RAM–price correlation stays at 0.47. The specification results now describe phones only, and the battery comparison is no longer mixed with tablets.</p>
+<p><b>Reproducibility.</b> Reusable code is in four modules called from <i>analysis.ipynb</i>, which runs the whole workflow from the raw Excel file to the findings using relative paths. <i>requirements.txt</i> lists the versions used (Python 3.14.6, numpy 2.5.4, pandas 3.1.2, matplotlib 3.11.2, seaborn 0.13.2, openpyxl 3.1.5). After <i>pip install -r requirements.txt</i>, restarting the kernel and running all cells recreates <i>outputs/smartphones_cleaned.csv</i>, <i>outputs/summary_results.csv</i> and the nine figures in <i>outputs/figures/</i>. Each member’s work and the use of AI tools are recorded in <i>contribution_and_ai_log.md</i>.</p>
+
+<h2>References</h2>
+<p>[1] Abdul Malik (abdulmalik1518). “Mobiles Dataset (2025).” Kaggle. https://www.kaggle.com/datasets/abdulmalik1518/mobiles-dataset-2025 (accessed 16 November 2026).</p>
+<p>[2] The Apache Software Foundation. “Apache License, Version 2.0.” https://www.apache.org/licenses/LICENSE-2.0</p>
+<p>[3] Library documentation: pandas (https://pandas.pydata.org/docs/), NumPy (https://numpy.org/doc/), Matplotlib (https://matplotlib.org/stable/) and seaborn (https://seaborn.pydata.org/).</p>
+
+</body>
+</html>

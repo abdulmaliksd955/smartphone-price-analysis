@@ -1,8 +1,11 @@
+"""Plotting functions (Matplotlib and Seaborn); each one saves its figure in outputs/figures/."""
+
 import seaborn as sns
 import matplotlib.pyplot as plt
 
 
 def plot_price_difference_by_year(smart_phones):
+    """Line chart of the average Dubai vs USA price difference (%) for each launch year."""
     price_difference = smart_phones["Price_Difference_Pct"]
 
     plt.figure()
@@ -12,14 +15,16 @@ def plot_price_difference_by_year(smart_phones):
         errorbar=None,
         marker="o"
     )
+    plt.axhline(0, color="gray", linestyle="--", linewidth=1)  # 0% = same price in both markets
     plt.xlabel("Launch Year")
-    plt.ylabel("Price Difference (%)")
+    plt.ylabel("Average Price Difference, Dubai vs USA (%)")
     plt.title("Dubai vs USA Smartphone Launch Prices")
     plt.savefig("outputs/figures/price_difference_by_year.png")
     plt.show()
 
 
 def plot_usa_price_distribution(smart_phones):
+    """Histogram of USA launch prices."""
     plt.figure()
     plt.hist(
         smart_phones["Launched Price (USA)"].dropna(),
@@ -33,6 +38,7 @@ def plot_usa_price_distribution(smart_phones):
 
 
 def plot_average_price_by_brand(by_brand):
+    """Bar chart of the average USA launch price for each brand."""
     # by_brand: the "by_brand" table from PriceSummary (brands with at least 10 phones, sorted by mean price)
     plt.figure()
     sns.barplot(
@@ -48,11 +54,13 @@ def plot_average_price_by_brand(by_brand):
 
 
 def plot_ram_vs_price(smart_phones):
+    """Scatter plot of RAM against USA launch price (one dot per phone)."""
     plt.figure()
     sns.scatterplot(
         data=smart_phones,
         x="RAM",
-        y="Launched Price (USA)"
+        y="Launched Price (USA)",
+        alpha=0.4  # see-through dots, so places with many phones look darker
     )
     plt.xlabel("RAM (GB)")
     plt.ylabel("Launch Price (USD)")
@@ -62,12 +70,14 @@ def plot_ram_vs_price(smart_phones):
 
 
 def plot_correlation_matrix(corr_matrix, columns):
+    """Heatmap of the correlation matrix, with each value written in its cell."""
     plt.figure()
     sns.heatmap(
         corr_matrix,
         annot=True,
         xticklabels=columns,
-        yticklabels=columns
+        yticklabels=columns,
+        cbar_kws={"label": "Correlation coefficient (r)"}
     )
     plt.title("Correlation Between Smartphone Specifications and USA Launch Price")
     plt.savefig("outputs/figures/correlation_matrix.png", bbox_inches="tight")
@@ -75,6 +85,7 @@ def plot_correlation_matrix(corr_matrix, columns):
 
 
 def plot_price_ranges_by_brand(brand_segments):
+    """100% stacked bar chart of the Budget / Mid-Range / Flagship share within each brand."""
     # brand_segments: one row per brand, one column per price range (percent of the brand's phones)
     brand_segments.plot(
         kind="barh",
@@ -94,6 +105,7 @@ def plot_price_ranges_by_brand(brand_segments):
 
 
 def plot_median_price_by_ram(price_by_ram):
+    """Bar chart of the median USA launch price for each RAM level."""
     # price_by_ram: the "by_ram" table from SpecificationComparison (index = RAM in GB)
     plt.figure()
     sns.barplot(
@@ -108,6 +120,7 @@ def plot_median_price_by_ram(price_by_ram):
 
 
 def plot_median_price_by_battery(price_by_battery):
+    """Bar chart of the median USA launch price for each battery-capacity group."""
     # price_by_battery: the "by_battery" table from SpecificationComparison (index = battery group)
     plt.figure()
     sns.barplot(
@@ -122,6 +135,7 @@ def plot_median_price_by_battery(price_by_battery):
 
 
 def plot_price_per_gb_by_brand(by_brand):
+    """Bar chart of the median price per GB of RAM for each brand, highest first."""
     # by_brand: the "by_brand" table from PriceSummary; plot its price per GB column, highest first
     per_gb = by_brand["median_per_gb_ram"].sort_values(ascending=False)
     plt.figure()

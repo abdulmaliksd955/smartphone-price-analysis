@@ -11,7 +11,7 @@ REQUIRED_COLUMNS = [
 MAX_PHONE_WEIGHT = 300  # grams
 
 
-def load_data(filename="data/smartphones dataset (1).xlsx"):
+def load_data(filename="data/smartphones dataset.xlsx"):
     """Read Excel; return None with a message if the file or columns are missing."""
     try:
         data = pd.read_excel(filename)
@@ -35,17 +35,22 @@ def inspect_data(data):
     print("Brand labels (check spelling variants):", sorted(brands))
 
 
-def clean_data(data):
-    """Clean a copy; retain optional missing values and drop unusable key records."""
+def clean_data(data, max_weight=MAX_PHONE_WEIGHT):
+    """Clean a copy; retain optional missing values and drop unusable key records.
+
+    Devices heavier than max_weight grams (tablets) are removed; pass
+    max_weight=float("inf") to keep every device.
+    """
     cleaned = data.copy()
     for column in cleaned.select_dtypes(include=["object", "string"]).columns:
         cleaned[column] = cleaned[column].astype("string").str.strip().replace("", pd.NA)
     cleaned["Company Name"] = cleaned["Company Name"].replace({"Poco": "POCO"})
 
-    # Units after conversion: GB, grams, mAh, inches and USD.
+    # Units after conversion: GB, grams, mAh, inches, USD and AED.
     # A dictionary connects each numerical column to its unit label.
     units = {"RAM": "GB", "Mobile Weight": "g",
-             "Battery Capacity": "mAh", "Launched Price (USA)": "USD"}
+             "Battery Capacity": "mAh", "Launched Price (USA)": "USD",
+             "Launched Price (Dubai)": "AED"}
     # This source uses a decimal comma in one USA price, not a thousands comma.
     cleaned["Launched Price (USA)"] = cleaned["Launched Price (USA)"].replace(
         {"USD 396,22": "USD 396.22"})
@@ -78,7 +83,7 @@ def clean_data(data):
 
     # The questions are about smartphones, so remove tablets (devices over 300 g).
     # A missing weight is not "over 300", so those rows are kept.
-    tablets = cleaned["Mobile Weight"] > MAX_PHONE_WEIGHT
+    tablets = cleaned["Mobile Weight"] > max_weight
     print("Tablets removed:", tablets.sum())
     print("Removed models:", sorted(set(cleaned.loc[tablets, "Model Name"])))
     cleaned = cleaned[~tablets].reset_index(drop=True)
@@ -90,7 +95,7 @@ def clean_data(data):
     return cleaned
 
 
-def save_data(data, filename="data/smartphones_cleaned.csv"):
+def save_data(data, filename="outputs/smartphones_cleaned.csv"):
     """Export a separate CSV without the DataFrame index; return its filename."""
     if data.empty:
         raise ValueError("Cannot export an empty dataset.")
