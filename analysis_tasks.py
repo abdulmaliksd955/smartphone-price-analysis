@@ -55,9 +55,12 @@ class PriceSummary(AnalysisTask):
 
         if not self.has_data(data):
             raise ValueError(f"{self.title}: no data to analyze.")
-
-        grouped_sorted_data : pd.DataFrame = ( data.groupby("Company Name")["Launched Price (USA)"]
-                                                   .agg(["count", "mean", "median"])
+        # Price summary per brand, plus how much each brand charges per GB of RAM
+        grouped_sorted_data : pd.DataFrame = ( data.groupby("Company Name")
+                                                   .agg(count=("Launched Price (USA)", "count"),
+                                                        mean=("Launched Price (USA)", "mean"),
+                                                        median=("Launched Price (USA)", "median"),
+                                                        median_per_gb_ram=("price_per_gb_ram", "median"))
                                                    .sort_values("mean",ascending = False)
                                                    .round(2)
                                )

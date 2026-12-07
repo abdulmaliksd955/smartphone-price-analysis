@@ -33,18 +33,18 @@ def plot_usa_price_distribution(smart_phones):
     plt.show()
 
 
-def plot_average_price_by_brand(smart_phones):
+def plot_average_price_by_brand(by_brand):
+    # by_brand: the "by_brand" table from PriceSummary (brands with at least 10 phones, sorted by mean price)
     plt.figure()
     sns.barplot(
-        data=smart_phones,
-        x='Company Name',
-        y='Launched Price (USA)',
-        errorbar=None
+        x=by_brand.index,
+        y=by_brand["mean"]
     )
     plt.xticks(rotation=45)
+    plt.xlabel("Brand")
     plt.ylabel("Average Launch Price (USD)")
     plt.title("Average Smartphone Launch Price by Brand")
-    plt.savefig("outputs/figures/average_price_by_brand.png")
+    plt.savefig("outputs/figures/average_price_by_brand.png", bbox_inches="tight")
     plt.show()
 
 
@@ -71,7 +71,7 @@ def plot_correlation_matrix(corr_matrix, columns):
         yticklabels=columns
     )
     plt.title("Correlation Between Smartphone Specifications and USA Launch Price")
-    plt.savefig("outputs/figures/correlation_matrix.png")
+    plt.savefig("outputs/figures/correlation_matrix.png", bbox_inches="tight")
     plt.show()
 
 
