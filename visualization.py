@@ -122,6 +122,20 @@ def plot_median_price_by_battery(price_by_battery):
     plt.show()
 
 
+def plot_price_per_gb_by_brand(by_brand):
+    plt.figure()
+    sns.barplot(
+        x=by_brand.index,
+        y=by_brand["mean"]
+    )
+    plt.xticks(rotation=45)
+    plt.xlabel("Brand")
+    plt.ylabel("Average Price per GB of RAM (USD/GB)")
+    plt.title("Average Price per GB of RAM by Brand")
+    plt.savefig("outputs/figures/price_per_gb_by_brand.png", bbox_inches="tight")
+    plt.show()
+
+    
 def plot_figures(smart_phones, corr_matrix, columns):
     os.makedirs("outputs/figures", exist_ok=True)
 
