@@ -1,0 +1,10 @@
+# Tested with Python 3.14.6
+# Install with: pip install -r requirements.txt
+numpy==2.5.4
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+# Needed by pandas.read_excel() to read the raw .xlsx dataset
+openpyxl==3.1.5
+# Runs analysis.ipynb as a Jupyter kernel (VS Code or Jupyter)
+ipykernel==7.4.0

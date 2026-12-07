@@ -7,6 +7,8 @@ REQUIRED_COLUMNS = [
     "Company Name", "Model Name", "RAM", "Mobile Weight",
     "Battery Capacity", "Screen Size", "Launched Price (USA)", "Launched Year"
 ]
+# Heaviest phone in the data: 295 g (a foldable); lightest tablet: 300.5 g.
+MAX_PHONE_WEIGHT = 300  # grams
 
 
 def load_data(filename="data/smartphones dataset (1).xlsx"):
@@ -73,6 +75,13 @@ def clean_data(data):
     before_duplicates = len(cleaned)
     cleaned = cleaned.drop_duplicates().reset_index(drop=True)
     print("Duplicate rows removed:", before_duplicates - len(cleaned))
+
+    # The questions are about smartphones, so remove tablets (devices over 300 g).
+    # A missing weight is not "over 300", so those rows are kept.
+    tablets = cleaned["Mobile Weight"] > MAX_PHONE_WEIGHT
+    print("Tablets removed:", tablets.sum())
+    print("Removed models:", sorted(set(cleaned.loc[tablets, "Model Name"])))
+    cleaned = cleaned[~tablets].reset_index(drop=True)
     cleaned["price_per_gb_ram"] = cleaned["Launched Price (USA)"] / cleaned["RAM"]
     print("Rows before/after cleaning:", len(data), len(cleaned))
     print("Numerical ranges:\n", cleaned[numeric_columns].agg(["min", "max"]))
